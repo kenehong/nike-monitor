@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    :root {
+      --bg:            #000000;
+      --surface:       #0a0a0a;
+      --border:        #222;
+      --text:          #e0e0e0;
+      --text-dim:      #888;
+      --text-mute:     #666;
+      --sale:          #ff3b30;
+      --drop:          #32d74b;
+      --font: 'SF Mono', 'Menlo', 'Consolas', monospace;
+      --ease: 0.1s ease;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      width: 400px;
+      max-height: 560px;
+      overflow: hidden;
+      font-family: var(--font);
+      font-size: 11px;
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .header h1 {
+      font-family: var(--font);
+      font-size: 12px;
+      font-weight: 400;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      color: var(--text);
+    }
+    .status { font-size: 10px; color: var(--text-mute); }
+
+    /* Tabs */
+    .tabs { display: flex; border-bottom: 1px solid var(--border); }
+    .tab {
+      flex: 1;
+      padding: 10px 0;
+      text-align: center;
+      font-family: var(--font);
+      font-size: 10px;
+      font-weight: 400;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--text-mute);
+      cursor: pointer;
+      border-bottom: 1px solid transparent;
+      transition: color var(--ease);
+    }
+    .tab:hover { color: var(--text); }
+    .tab.active { color: var(--text); border-bottom-color: var(--text); }
+    .tab .badge { font-size: 9px; color: var(--text-dim); margin-left: 2px; }
+
+    /* Panels */
+    .panel { display: none; }
+    .panel.active { display: block; overflow-y: auto; max-height: 480px; }
+    .panel::-webkit-scrollbar { width: 4px; }
+    .panel::-webkit-scrollbar-track { background: transparent; }
+    .panel::-webkit-scrollbar-thumb { background: var(--border); }
+
+    /* Section */
+    .section { padding: 12px 16px; border-bottom: 1px solid var(--border); }
+    .section-title {
+      font-family: var(--font);
+      font-size: 9px;
+      font-weight: 400;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--text-mute);
+      margin-bottom: 8px;
+    }
+
+    /* Keywords */
+    .keyword-list { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+    .keyword-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      background: transparent;
+      border: 1px solid var(--border);
+      font-family: var(--font);
+      font-size: 10px;
+      color: var(--text);
+    }
+    .keyword-tag .remove {
+      cursor: pointer;
+      color: var(--text-mute);
+      font-size: 12px;
+      transition: color var(--ease);
+    }
+    .keyword-tag .remove:hover { color: var(--sale); }
+
+    .add-keyword { display: flex; gap: 4px; }
+    .add-keyword input {
+      flex: 1;
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 10px;
+      outline: none;
+    }
+    .add-keyword input:focus { border-color: var(--text-dim); }
+    .add-keyword input::placeholder { color: var(--text-mute); }
+
+    /* Buttons */
+    .btn {
+      padding: 6px 14px;
+      border: 1px solid var(--text);
+      background: transparent;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 10px;
+      font-weight: 400;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: all var(--ease);
+    }
+    .btn:hover { background: var(--text); color: var(--bg); }
+    .btn:active { opacity: 0.8; }
+    .btn:disabled { opacity: 0.3; cursor: not-allowed; }
+    .btn-primary { background: var(--text); color: var(--bg); }
+    .btn-primary:hover { background: transparent; color: var(--text); }
+    .btn-ghost { border-color: var(--border); color: var(--text-dim); }
+    .btn-ghost:hover { border-color: var(--text); color: var(--text); background: transparent; }
+
+    /* Actions bar */
+    .actions {
+      display: flex;
+      gap: 6px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      align-items: center;
+    }
+    .actions select {
+      appearance: none;
+      padding: 5px 20px 5px 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-dim);
+      font-family: var(--font);
+      font-size: 10px;
+      cursor: pointer;
+      outline: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='4' viewBox='0 0 6 4'%3E%3Cpath d='M0 0l3 4 3-4z' fill='%23666'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 6px center;
+    }
+    .actions select:hover { border-color: var(--text-dim); color: var(--text); }
+    .actions select option { background: var(--bg); color: var(--text); }
+
+    /* Product group */
+    .product-group { padding: 8px 16px; }
+    .group-header {
+      font-family: var(--font);
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--text-mute);
+      padding-bottom: 8px;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+    .group-header .count { color: var(--text-mute); letter-spacing: 0; text-transform: none; }
+
+    /* Product card */
+    .product {
+      display: flex;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid #151515;
+    }
+    .product:last-child { border-bottom: none; }
+
+    .product-img-wrap {
+      width: 72px;
+      height: 72px;
+      flex-shrink: 0;
+      cursor: pointer;
+      overflow: hidden;
+      background: #0d0d0d;
+    }
+    .product-img-wrap img {
+      width: 72px;
+      height: 72px;
+      object-fit: cover;
+      display: block;
+      filter: grayscale(0.15);
+      transition: filter 0.2s;
+    }
+    .product-img-wrap:hover img { filter: grayscale(0); }
+
+    .product-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+    }
+    .product-title {
+      font-family: var(--font);
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+    }
+    .product-title:hover { text-decoration: underline; }
+    .product-subtitle { font-size: 10px; color: var(--text-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .product-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 3px;
+    }
+    .product-price { font-family: var(--font); font-size: 11px; font-weight: 400; color: var(--text); }
+    .product-price .sale { color: var(--sale); }
+    .product-price s { color: var(--text-mute); font-size: 10px; }
+
+    .product-score {
+      font-family: var(--font);
+      font-size: 9px;
+      color: var(--text-dim);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+    }
+    .score-high { color: var(--text); border-color: var(--text-dim); }
+    .score-mid { color: var(--text-dim); }
+    .score-low { color: var(--text-mute); border-color: #1a1a1a; }
+
+    .product-new {
+      font-family: var(--font);
+      font-size: 8px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text);
+      border: 1px solid var(--text-dim);
+      padding: 1px 5px;
+    }
+    .product-drop {
+      font-family: var(--font);
+      font-size: 9px;
+      color: var(--drop);
+      border: 1px solid rgba(50, 215, 75, 0.3);
+      padding: 1px 5px;
+    }
+    .product-features { font-size: 9px; color: var(--text-mute); }
+
+    /* ↑ / ↓ buttons */
+    .product-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .btn-like, .btn-skip {
+      width: 24px;
+      height: 24px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-mute);
+      font-family: var(--font);
+      font-size: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--ease);
+    }
+    .btn-like:hover { border-color: var(--text); color: var(--text); }
+    .btn-like.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+    .btn-skip:hover { border-color: var(--text-dim); color: var(--text-dim); }
+    .btn-skip.active { background: var(--text-mute); color: var(--bg); border-color: var(--text-mute); }
+
+    .empty, .cold-start {
+      padding: 32px 16px;
+      text-align: center;
+      font-family: var(--font);
+      font-size: 10px;
+      color: var(--text-mute);
+      line-height: 1.8;
+      letter-spacing: 0.5px;
+    }
+    .cold-start strong {
+      display: block;
+      color: var(--text);
+      font-weight: 400;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 8px;
+    }
+
+    /* Profile */
+    .profile-section { margin-bottom: 12px; }
+    .profile-label {
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--text-mute);
+      margin-bottom: 4px;
+    }
+    .profile-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 2px; }
+    .profile-tag {
+      padding: 2px 8px;
+      border: 1px solid var(--border);
+      font-size: 10px;
+      color: var(--text);
+    }
+    .profile-tag.like { border-color: var(--text-dim); }
+    .profile-tag.dislike { border-color: #331111; color: var(--text-mute); }
+    .profile-tag .weight { color: var(--text-mute); font-size: 9px; margin-left: 4px; }
+    .profile-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .profile-stat {
+      padding: 8px;
+      border: 1px solid var(--border);
+    }
+    .profile-stat-value { font-size: 16px; color: var(--text); font-weight: 400; }
+    .profile-stat-label { font-size: 9px; color: var(--text-mute); text-transform: uppercase; letter-spacing: 1px; }
+
+    .spinner {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border: 1.5px solid var(--border);
+      border-top-color: var(--text);
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>Nike Monitor</h1>
+    <div class="status" id="status">Loading...</div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="monitor">Monitoring</div>
+    <div class="tab" data-tab="recommended">Recommended <span class="badge" id="recBadge" style="display:none">0</span></div>
+    <div class="tab" data-tab="drops">Drops <span class="badge" id="dropBadge" style="display:none">0</span></div>
+    <div class="tab" data-tab="profile">Profile</div>
+  </div>
+
+  <div class="panel active" id="panel-monitor">
+    <div class="section">
+      <div class="section-title">Keywords</div>
+      <div class="keyword-list" id="keywords"></div>
+      <div class="add-keyword">
+        <input type="text" id="newKeyword" placeholder="add keyword" />
+        <button class="btn btn-primary" id="addBtn">Add</button>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" id="checkNow">Check Now</button>
+      <button class="btn btn-ghost" id="clearBadge">Clear</button>
+      <div style="flex:1"></div>
+      <select id="interval">
+        <option value="5">5 min</option>
+        <option value="10" selected>10 min</option>
+        <option value="30">30 min</option>
+        <option value="60">60 min</option>
+      </select>
+    </div>
+    <div id="monitorResults"></div>
+  </div>
+
+  <div class="panel" id="panel-recommended">
+    <div id="recommendedResults"></div>
+  </div>
+
+  <div class="panel" id="panel-drops">
+    <div id="dropResults"></div>
+  </div>
+
+  <div class="panel" id="panel-profile">
+    <div class="section">
+      <div class="section-title">Your Taste Profile</div>
+      <div id="profileContent"></div>
+    </div>
+    <div class="section">
+      <div style="display:flex;gap:6px">
+        <button class="btn btn-primary" id="exportProfile">Export to docs/learned/</button>
+        <button class="btn btn-ghost" id="refreshProfile">Refresh</button>
+      </div>
+      <div id="exportStatus" style="font-size:10px;color:var(--text-mute);margin-top:6px"></div>
+    </div>
+  </div>
+
+  <script src="popup.js" type="module"></script>
+</body>
+</html>

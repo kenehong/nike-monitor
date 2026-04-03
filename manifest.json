@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "Nike Product Monitor",
+  "version": "2.0.0",
+  "description": "Smart Nike product monitor with auto-learning preferences and price drop alerts",
+  "permissions": [
+    "alarms",
+    "notifications",
+    "storage",
+    "downloads"
+  ],
+  "host_permissions": [
+    "https://api.nike.com/*",
+    "https://static.nike.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; img-src 'self' https://static.nike.com https://secure-images.nike.com data:;"
+  }
+}

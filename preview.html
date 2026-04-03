@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Nike Monitor — Brutalist Preview</title>
+  <style>
+    :root {
+      --bg:            #000000;
+      --surface:       #0a0a0a;
+      --border:        #222;
+      --text:          #e0e0e0;
+      --text-dim:      #666;
+      --text-mute:     #444;
+      --sale:          #ff3b30;
+      --drop:          #32d74b;
+      --font: 'SF Mono', 'Menlo', 'Consolas', monospace;
+      --ease: 0.1s ease;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    /* Preview frame */
+    body {
+      background: #1a1a1a;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 40px;
+      min-height: 100vh;
+      font-family: -apple-system, sans-serif;
+      color: #999;
+    }
+    .frame-label {
+      position: fixed;
+      top: 12px;
+      left: 20px;
+      font-size: 11px;
+      color: #555;
+    }
+    .popup-frame {
+      width: 400px;
+      max-height: 560px;
+      overflow: hidden;
+      border: 1px solid #333;
+      background: var(--bg);
+      font-family: var(--font);
+      font-size: 11px;
+      color: var(--text);
+    }
+
+    /* ---- Brutalist Design System ---- */
+
+    /* Header — raw, no decoration */
+    .header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .header h1 {
+      font-family: var(--font);
+      font-size: 12px;
+      font-weight: 400;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      color: var(--text);
+    }
+    .status {
+      font-size: 10px;
+      color: var(--text-mute);
+      font-family: var(--font);
+    }
+
+    /* Tabs — underlined text, no boxes */
+    .tabs {
+      display: flex;
+      gap: 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .tab {
+      flex: 1;
+      padding: 10px 0;
+      text-align: center;
+      font-family: var(--font);
+      font-size: 10px;
+      font-weight: 400;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--text-mute);
+      cursor: pointer;
+      border-bottom: 1px solid transparent;
+      transition: color var(--ease);
+    }
+    .tab:hover { color: var(--text); }
+    .tab.active { color: var(--text); border-bottom-color: var(--text); }
+    .tab .badge {
+      font-size: 9px;
+      color: var(--text-dim);
+      margin-left: 2px;
+    }
+
+    /* Panel scroll */
+    .panel { display: none; }
+    .panel.active { display: block; overflow-y: auto; max-height: 480px; }
+
+    /* Section */
+    .section {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-title {
+      font-family: var(--font);
+      font-size: 9px;
+      font-weight: 400;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--text-mute);
+      margin-bottom: 8px;
+    }
+
+    /* Keywords — minimal border tags */
+    .keyword-list { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+    .keyword-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      background: transparent;
+      border: 1px solid var(--border);
+      font-family: var(--font);
+      font-size: 10px;
+      color: var(--text);
+    }
+    .keyword-tag .remove {
+      cursor: pointer;
+      color: var(--text-mute);
+      font-size: 12px;
+      transition: color var(--ease);
+    }
+    .keyword-tag .remove:hover { color: var(--sale); }
+
+    .add-keyword { display: flex; gap: 4px; }
+    .add-keyword input {
+      flex: 1;
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 10px;
+      outline: none;
+    }
+    .add-keyword input:focus { border-color: var(--text-dim); }
+    .add-keyword input::placeholder { color: var(--text-mute); }
+
+    /* Buttons — brutalist: no radius, stark contrast */
+    .btn {
+      padding: 6px 14px;
+      border: 1px solid var(--text);
+      background: transparent;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 10px;
+      font-weight: 400;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: all var(--ease);
+    }
+    .btn:hover { background: var(--text); color: var(--bg); }
+    .btn:active { opacity: 0.8; }
+    .btn-primary {
+      background: var(--text);
+      color: var(--bg);
+    }
+    .btn-primary:hover { background: transparent; color: var(--text); }
+    .btn-ghost { border-color: var(--border); color: var(--text-dim); }
+    .btn-ghost:hover { border-color: var(--text); color: var(--text); background: transparent; }
+
+    /* Actions bar */
+    .actions {
+      display: flex;
+      gap: 6px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      align-items: center;
+    }
+    .actions select {
+      appearance: none;
+      padding: 5px 20px 5px 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-dim);
+      font-family: var(--font);
+      font-size: 10px;
+      cursor: pointer;
+      outline: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='4' viewBox='0 0 6 4'%3E%3Cpath d='M0 0l3 4 3-4z' fill='%23666'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 6px center;
+    }
+    .actions select:hover { border-color: var(--text-dim); color: var(--text); }
+    .actions select option { background: var(--bg); color: var(--text); }
+
+    /* Group header */
+    .product-group { padding: 8px 16px; }
+    .group-header {
+      font-family: var(--font);
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--text-mute);
+      padding-bottom: 8px;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+    .group-header .count {
+      color: var(--text-mute);
+      letter-spacing: 0;
+      text-transform: none;
+    }
+
+    /* Product card — image-forward, raw layout */
+    .product {
+      display: flex;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid #151515;
+    }
+    .product:last-child { border-bottom: none; }
+
+    .product-img-wrap {
+      width: 72px;
+      height: 72px;
+      flex-shrink: 0;
+      cursor: pointer;
+      overflow: hidden;
+      background: #0d0d0d;
+    }
+    .product-img-wrap img {
+      width: 72px;
+      height: 72px;
+      object-fit: cover;
+      display: block;
+      filter: grayscale(0.15);
+      transition: filter 0.2s;
+    }
+    .product-img-wrap:hover img { filter: grayscale(0); }
+
+    .product-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+    }
+    .product-title {
+      font-family: var(--font);
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+    }
+    .product-title:hover { text-decoration: underline; }
+    .product-subtitle {
+      font-size: 10px;
+      color: var(--text-mute);
+    }
+    .product-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 3px;
+    }
+    .product-price {
+      font-family: var(--font);
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--text);
+    }
+    .product-price .sale { color: var(--sale); }
+    .product-price s { color: var(--text-mute); font-size: 10px; }
+
+    .product-score {
+      font-family: var(--font);
+      font-size: 9px;
+      color: var(--text-dim);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+    }
+    .product-new {
+      font-family: var(--font);
+      font-size: 8px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text);
+      border: 1px solid var(--text-dim);
+      padding: 1px 5px;
+    }
+    .product-drop {
+      font-family: var(--font);
+      font-size: 9px;
+      color: var(--drop);
+      border: 1px solid rgba(50, 215, 75, 0.3);
+      padding: 1px 5px;
+    }
+    .product-features {
+      font-size: 9px;
+      color: var(--text-mute);
+    }
+
+    /* Like / Skip — square, minimal */
+    .product-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .btn-like, .btn-skip {
+      width: 24px;
+      height: 24px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-mute);
+      font-family: var(--font);
+      font-size: 11px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--ease);
+    }
+    .btn-like:hover { border-color: var(--text); color: var(--text); }
+    .btn-like.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+    .btn-skip:hover { border-color: var(--text-dim); color: var(--text-dim); }
+    .btn-skip.active { background: var(--text-mute); color: var(--bg); border-color: var(--text-mute); }
+
+    .empty, .cold-start {
+      padding: 32px 16px;
+      text-align: center;
+      font-family: var(--font);
+      font-size: 10px;
+      color: var(--text-mute);
+      line-height: 1.8;
+      letter-spacing: 0.5px;
+    }
+    .cold-start strong {
+      display: block;
+      color: var(--text);
+      font-weight: 400;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 8px;
+    }
+
+    /* Scrollbar */
+    .panel::-webkit-scrollbar { width: 4px; }
+    .panel::-webkit-scrollbar-track { background: transparent; }
+    .panel::-webkit-scrollbar-thumb { background: var(--border); }
+  </style>
+</head>
+<body>
+  <div class="frame-label">Nike Monitor — Brutalist Theme Preview (400×560)</div>
+
+  <div class="popup-frame">
+    <div class="header">
+      <h1>Nike Monitor</h1>
+      <div class="status">14:23:05</div>
+    </div>
+
+    <div class="tabs">
+      <div class="tab active">Monitoring</div>
+      <div class="tab">Recommended <span class="badge">(3)</span></div>
+      <div class="tab">Drops <span class="badge">(1)</span></div>
+    </div>
+
+    <div class="panel active" style="max-height: none;">
+      <div class="section">
+        <div class="section-title">Keywords</div>
+        <div class="keyword-list">
+          <span class="keyword-tag">Korea <span class="remove">&times;</span></span>
+          <span class="keyword-tag">Jordan <span class="remove">&times;</span></span>
+          <span class="keyword-tag">Dunk Low <span class="remove">&times;</span></span>
+        </div>
+        <div class="add-keyword">
+          <input type="text" placeholder="add keyword" />
+          <button class="btn btn-primary">Add</button>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-primary">Check Now</button>
+        <button class="btn btn-ghost">Clear</button>
+        <div style="flex:1"></div>
+        <select>
+          <option>5 min</option>
+          <option selected>10 min</option>
+          <option>30 min</option>
+        </select>
+      </div>
+
+      <div class="product-group">
+        <div class="group-header">
+          <span>"korea"</span>
+          <span class="count">199 total, 3 new</span>
+        </div>
+
+        <!-- Product 1 — new -->
+        <div class="product">
+          <div class="product-img-wrap">
+            <img src="https://static.nike.com/a/images/t_default/u_9ddf04c7-2a9a-4d76-add1-d15af8f0263d,c_scale,fl_relative,w_1.0,h_1.0,fl_layer_apply/700cb405-1790-4ddb-89b4-7a08864fb011/korea-2026-stadium-home-big-kids-dri-fit-soccer-replica-jersey-tJbafX7G.png" />
+          </div>
+          <div class="product-info">
+            <div class="product-title">Korea 2026 Stadium Home</div>
+            <div class="product-subtitle">Big Kids' Dri-FIT Jersey</div>
+            <div class="product-meta">
+              <span class="product-price">$90</span>
+              <span class="product-score">★82</span>
+              <span class="product-new">New</span>
+              <span class="product-features">korea, jersey</span>
+            </div>
+          </div>
+          <div class="product-actions">
+            <button class="btn-like">↑</button>
+            <button class="btn-skip">↓</button>
+          </div>
+        </div>
+
+        <!-- Product 2 — on sale -->
+        <div class="product">
+          <div class="product-img-wrap">
+            <img src="https://static.nike.com/a/images/t_default/u_9ddf04c7-2a9a-4d76-add1-d15af8f0263d,c_scale,fl_relative,w_1.0,h_1.0,fl_layer_apply/95b72969-9925-4685-b940-3bc62ba6b0ab/korea-mens-soccer-t-shirt-ifWwZFJl.png" />
+          </div>
+          <div class="product-info">
+            <div class="product-title">Korea Men's Soccer T-Shirt</div>
+            <div class="product-subtitle">Men's Nike Crest Tee</div>
+            <div class="product-meta">
+              <span class="product-price"><span class="sale">$28</span> <s>$35</s></span>
+              <span class="product-score">★71</span>
+              <span class="product-drop">-20%</span>
+            </div>
+          </div>
+          <div class="product-actions">
+            <button class="btn-like active">↑</button>
+            <button class="btn-skip">—</button>
+          </div>
+        </div>
+
+        <!-- Product 3 — liked -->
+        <div class="product">
+          <div class="product-img-wrap">
+            <img src="https://static.nike.com/a/images/t_default/u_9ddf04c7-2a9a-4d76-add1-d15af8f0263d,c_scale,fl_relative,w_1.0,h_1.0,fl_layer_apply/a2c2f785-b216-4118-80b5-06562410f7ec/korea-big-kids-soccer-t-shirt-kqr2glSR.png" />
+          </div>
+          <div class="product-info">
+            <div class="product-title">Korea Big Kids' T-Shirt</div>
+            <div class="product-subtitle">Kids' AOP Tee · Black/White</div>
+            <div class="product-meta">
+              <span class="product-price">$30</span>
+              <span class="product-score">★55</span>
+            </div>
+          </div>
+          <div class="product-actions">
+            <button class="btn-like">✓</button>
+            <button class="btn-skip active">↓</button>
+          </div>
+        </div>
+
+        <!-- Product 4 — regular -->
+        <div class="product">
+          <div class="product-img-wrap">
+            <div style="width:72px;height:72px;background:#0d0d0d;"></div>
+          </div>
+          <div class="product-info">
+            <div class="product-title">Korea Club Flow Short</div>
+            <div class="product-subtitle">Men's Woven Shorts</div>
+            <div class="product-meta">
+              <span class="product-price">$55</span>
+              <span class="product-score">★44</span>
+            </div>
+          </div>
+          <div class="product-actions">
+            <button class="btn-like">↑</button>
+            <button class="btn-skip">↓</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
